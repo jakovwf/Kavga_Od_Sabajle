@@ -1,0 +1,31 @@
+# Env
+.env
+.env.*
+!.env.example
+
+# .NET
+**/bin/
+**/obj/
+*.user
+.vs/
+.idea/
+TestResults/
+
+# Unity
+client/[Ll]ibrary/
+client/[Tt]emp/
+client/[Oo]bj/
+client/[Bb]uild/
+client/[Bb]uilds/
+client/[Ll]ogs/
+client/[Uu]ser[Ss]ettings/
+client/MemoryCaptures/
+client/*.csproj
+client/*.sln
+client/*.slnx
+client/*.apk
+client/*.aab
+
+# OS
+.DS_Store
+Thumbs.db

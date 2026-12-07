@@ -1,0 +1,10 @@
+.git
+client
+Documents
+**/bin
+**/obj
+**/.vs
+**/.idea
+.env
+.env.*
+docker-compose.yml
