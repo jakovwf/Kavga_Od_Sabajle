@@ -15,7 +15,14 @@ public sealed class RabbitMqConnection(string url) : IAsyncDisposable
         {
             if (_connection is null)
             {
-                var factory = new ConnectionFactory { Uri = new Uri(url) };
+                var factory = new ConnectionFactory
+                {
+                    Uri = new Uri(url),
+                    ClientProvidedName = "kavga-api",
+                    RequestedConnectionTimeout = TimeSpan.FromSeconds(5),
+                    // Posle pada brokera konekcija se sama obnavlja.
+                    AutomaticRecoveryEnabled = true,
+                };
                 _connection = await factory.CreateConnectionAsync(ct);
             }
             return _connection;

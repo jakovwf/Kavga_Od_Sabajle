@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Poruke (DTO) izmedju klijenta i servera; deli se sa Unity-jem. -->
   <PropertyGroup>
-    <!-- netstandard2.1 da bi i Unity mogao da ucita DLL -->
+    <!-- netstandard2.1 i C# 9: ono sto Unity 6 moze da ucita i kompajlira -->
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Nullable>enable</Nullable>
+    <LangVersion>9.0</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <CopyToUnity>true</CopyToUnity>
   </PropertyGroup>
 </Project>

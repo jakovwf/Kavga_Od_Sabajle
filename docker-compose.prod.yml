@@ -1,0 +1,14 @@
+# Dopuna za server (Ubuntu). Pokrece se zajedno sa osnovnim fajlom:
+#   docker compose -p kavga -f docker-compose.yml -f docker-compose.prod.yml --env-file ~/kavga/.env up -d --build
+
+services:
+  api:
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+
+  postgres:
+    restart: unless-stopped
+
+  rabbitmq:
+    restart: unless-stopped

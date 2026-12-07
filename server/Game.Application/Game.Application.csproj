@@ -1,9 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-  </PropertyGroup>
+  <!-- Slucajevi koriscenja (lobiji, mecevi) i interfejsi repozitorijuma / izdavaca dogadjaja. -->
   <ItemGroup>
     <ProjectReference Include="../Game.Domain/Game.Domain.csproj" />
     <ProjectReference Include="../Game.Contracts/Game.Contracts.csproj" />

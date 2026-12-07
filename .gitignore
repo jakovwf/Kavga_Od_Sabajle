@@ -1,17 +1,24 @@
-# Env
+# --- Env / tajne (.env.example ostaje u repou) ---
 .env
 .env.*
+*.env
 !.env.example
 
-# .NET
-**/bin/
-**/obj/
+# --- .NET ---
+**/[Bb]in/
+**/[Oo]bj/
 *.user
+*.suo
+*.rsuser
 .vs/
 .idea/
+.vscode/
 TestResults/
+*.trx
+*.coverage
+coverage*.xml
 
-# Unity
+# --- Unity (projekat je u client/) ---
 client/[Ll]ibrary/
 client/[Tt]emp/
 client/[Oo]bj/
@@ -19,13 +26,39 @@ client/[Bb]uild/
 client/[Bb]uilds/
 client/[Ll]ogs/
 client/[Uu]ser[Ss]ettings/
-client/MemoryCaptures/
+client/[Mm]emoryCaptures/
+client/[Rr]ecordings/
+client/.utmp/
+client/.vs/
+client/.idea/
+client/.vscode/
 client/*.csproj
+client/*.unityproj
 client/*.sln
 client/*.slnx
+client/*.suo
+client/*.pidb
+client/*.booproj
+client/*.svd
+client/*.pdb
+client/*.mdb
+client/*.opendb
+client/*.VC.db
 client/*.apk
 client/*.aab
+client/*.unitypackage
+client/sysinfo.txt
+client/crashlytics-build.properties
+client/Assets/[Ss]treamingAssets/aa/
+client/Assets/Plugins/Editor/JetBrains/
+# Paketi koje NuGetForUnity sam vraca (packages.config se commit-uje)
+client/Assets/Packages/
 
-# OS
+# DLL-ovi koje server build kopira u Unity (Game.Domain, Game.Contracts)
+client/Assets/Plugins/Shared/
+client/Assets/Plugins/Shared.meta
+
+# --- OS ---
 .DS_Store
 Thumbs.db
+desktop.ini

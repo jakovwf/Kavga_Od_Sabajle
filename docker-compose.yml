@@ -1,3 +1,6 @@
+# Lokalno:   docker compose up -d --build            (cita .env iz korena repoa)
+# Server:    vidi docker-compose.prod.yml
+
 services:
   api:
     build:
@@ -5,10 +8,10 @@ services:
       dockerfile: server/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      DATABASE_URL: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
-      RABBITMQ_URL: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
+      DATABASE_URL: "Host=postgres;Port=5432;Database=${POSTGRES_DB:?POSTGRES_DB nije podesen};Username=${POSTGRES_USER:?POSTGRES_USER nije podesen};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD nije podesen}"
+      RABBITMQ_URL: "amqp://${RABBITMQ_USER:?RABBITMQ_USER nije podesen}:${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD nije podesen}@rabbitmq:5672/"
     ports:
-      - "8080:8080"
+      - "${API_PORT:-8080}:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -26,24 +29,31 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      # $$ = promenljiva iz kontejnera, ne iz compose-a
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 10s
 
   rabbitmq:
     image: rabbitmq:4-management
+    hostname: rabbitmq   # stabilno ime cvora, da podaci prezive ponovno kreiranje kontejnera
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
     ports:
       - "127.0.0.1:5672:5672"
       - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
       interval: 10s
       timeout: 10s
       retries: 10
+      start_period: 20s
 
 volumes:
   pgdata:
+  rabbitmqdata:

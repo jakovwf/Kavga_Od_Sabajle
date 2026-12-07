@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pravila igre. Zavisi samo od BCL-a; deli se sa Unity-jem. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- netstandard2.1 i C# 9: ono sto Unity 6 moze da ucita i kompajlira -->
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <CopyToUnity>true</CopyToUnity>
   </PropertyGroup>
 </Project>

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Game.slnx
+
+      - name: Build
+        run: dotnet build Game.slnx --no-restore -c Release
+
+      - name: Test
+        run: dotnet test --solution Game.slnx --no-build -c Release
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Proveri docker compose fajlove
+        run: |
+          docker compose --env-file .env.example config -q
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.example config -q
+
+      - name: Docker build
+        run: docker build -f server/Dockerfile -t kavga-api:ci .

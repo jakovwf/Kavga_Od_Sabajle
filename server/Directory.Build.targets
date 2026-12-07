@@ -1,0 +1,28 @@
+<Project>
+  <!--
+    Projekti sa <CopyToUnity>true</CopyToUnity> (Game.Domain, Game.Contracts) se posle Debug build-a
+    kopiraju u client/Assets/Plugins/Shared, ako Unity projekat postoji.
+    U Release-u, u Docker-u i u CI-ju (nema client/Assets) target se preskace.
+  -->
+  <PropertyGroup>
+    <UnityAssetsDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'client', 'Assets'))</UnityAssetsDir>
+    <UnitySharedPluginsDir>$([MSBuild]::NormalizeDirectory('$(UnityAssetsDir)', 'Plugins', 'Shared'))</UnitySharedPluginsDir>
+  </PropertyGroup>
+
+  <Target Name="CopySharedToUnity"
+          AfterTargets="Build"
+          Condition="'$(CopyToUnity)' == 'true' And '$(Configuration)' == 'Debug' And Exists('$(UnityAssetsDir)')">
+    <ItemGroup>
+      <_UnitySharedFile Include="$(TargetPath)" />
+      <_UnitySharedFile Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+      <_UnitySharedFile Include="$(TargetDir)$(TargetName).xml" Condition="Exists('$(TargetDir)$(TargetName).xml')" />
+    </ItemGroup>
+
+    <!-- SkipUnchangedFiles: Unity ne reimportuje DLL ako se nije promenio -->
+    <Copy SourceFiles="@(_UnitySharedFile)"
+          DestinationFolder="$(UnitySharedPluginsDir)"
+          SkipUnchangedFiles="true" />
+
+    <Message Importance="high" Text="$(TargetName) -> $(UnitySharedPluginsDir)" />
+  </Target>
+</Project>

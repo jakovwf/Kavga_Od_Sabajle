@@ -1,0 +1,66 @@
+name: Deploy
+
+# Samo push u main. Namerno NEMA pull_request okidaca:
+# deploy job radi na self-hosted runneru na nasem serveru.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Jedan deploy u isto vreme; novi ne prekida onaj koji je u toku.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build Game.slnx -c Release
+
+      - name: Test
+        run: dotnet test --solution Game.slnx --no-build -c Release
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Proveri da postoji ~/kavga/.env
+        run: test -f ~/kavga/.env || { echo "::error::Nema ~/kavga/.env na serveru (vidi README)"; exit 1; }
+
+      - name: Docker compose up
+        run: docker compose -p kavga -f docker-compose.yml -f docker-compose.prod.yml --env-file ~/kavga/.env up -d --build
+
+      - name: Health check
+        run: |
+          for i in $(seq 1 30); do
+            if curl --fail --silent --show-error http://localhost:8080/health; then
+              echo
+              echo "Server je zdrav."
+              exit 0
+            fi
+            echo "Cekam /health ($i/30)..."
+            sleep 3
+          done
+          echo "::error::/health nije vratio 200"
+          docker compose -p kavga -f docker-compose.yml -f docker-compose.prod.yml --env-file ~/kavga/.env logs --tail 100 api
+          exit 1
+
+      - name: Ocisti stare slike
+        if: success()
+        run: docker image prune -f
