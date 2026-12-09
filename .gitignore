@@ -63,4 +63,5 @@ client/Assets/Plugins/Shared.meta
 Thumbs.db
 desktop.ini
 
-Documents/
+Documents/**/*.md
+Documents/*.md
